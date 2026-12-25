@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
+from openai.types.chat import ChatCompletionMessageParam #For message unknown type error
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -18,15 +19,16 @@ parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt")
 args = parser.parse_args()
 
+# Messages are assigned different roles
+messages: list[ChatCompletionMessageParam] = [
+    {"role": "user", "content": args.user_prompt},
+]
+
 response = client.chat.completions.create(
     model="openrouter/free",
-    messages=[
-        {
-            "role": "user",
-            "content": args.user_prompt
-        }
-    ],
+    messages=messages,
 )
+
 if response.usage is None:
     raise Exception("RuntimeError")
 print(f"Prompt tokens: {response.usage.prompt_tokens}")
