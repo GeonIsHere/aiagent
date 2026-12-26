@@ -1,4 +1,23 @@
 import os
+from openai.types.chat import ChatCompletionToolParam
+#For tools=available_functions unkown type error
+
+schema_get_files_info: ChatCompletionToolParam = {
+    "type": "function",
+    "function": {
+        "name": "get_files_info",
+        "description": "Lists files in a specified directory relative to the working directory, providing file size and directory status",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "directory": {
+                    "type": "string",
+                    "description": "Directory path to list files from, relative to the working directory (default is the working directory itself)",
+                },
+            },
+        },
+    },
+}
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     try:
