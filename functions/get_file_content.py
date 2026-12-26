@@ -1,5 +1,6 @@
 import os
 from config import MAX_CHARS
+from openai.types.chat import ChatCompletionToolParam
 
 def get_file_content(working_directory: str, file_path: str) -> str:
     try:
@@ -20,3 +21,21 @@ def get_file_content(working_directory: str, file_path: str) -> str:
         return file_content_string
     except Exception as e:
             return f"Error: {e}"
+
+schema_get_file_content: ChatCompletionToolParam = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "List the content of a specified file relative to a working directory, and truncating the file if it exceeds the specifed maximum character count",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path to list the file's content, relative to the working directory (default is the working directory itself)",
+                },
+            },
+            "required": ["file_path"],
+        },
+    },
+}
