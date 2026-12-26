@@ -6,7 +6,7 @@ from openai import OpenAI
 from openai.types.chat import ChatCompletionMessageParam, ChatCompletionMessageToolCall
 #For message and tool_call unknown type error
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import call_function, available_functions
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -48,6 +48,10 @@ if message.tool_calls:
     for tool_call in message.tool_calls:
         if isinstance(tool_call, ChatCompletionMessageToolCall):
             function_args = json.loads(tool_call.function.arguments or "{}")
-            print(f"Calling function: {tool_call.function.name}({function_args})")
+            result_message = call_function(tool_call, args.verbose)
+            if result_message["content"] == "":
+                raise Exception("Result must have a non_empty content")
+            if args.verbose:
+                print(f"-> {result_message['content']}")
 else:
     print(message.content)
