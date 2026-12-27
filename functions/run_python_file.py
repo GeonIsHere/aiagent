@@ -47,7 +47,7 @@ schema_run_python_file: ChatCompletionToolParam = {
             "type": "object",
             "properties": {
                 "file_path": {
-                    "type": "string",
+                    "items": {"type": "string"},
                     "description": "File path to execute the file's code, relative to the working directory (default is the working directory itself)",
                 },
                 "args": {
@@ -55,8 +55,8 @@ schema_run_python_file: ChatCompletionToolParam = {
                     "item": "string",
                     "description": "Additional optional arguments to be included when executing the file",
                 },
-            "required": ["file_path"],
             },
+            "required": ["file_path"],
         },
     },
 }

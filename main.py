@@ -1,6 +1,6 @@
 import os
 import argparse
-import json
+import sys
 from dotenv import load_dotenv
 from openai import OpenAI
 from openai.types.chat import ChatCompletionMessageParam, ChatCompletionMessageToolCall
@@ -30,28 +30,37 @@ messages: list[ChatCompletionMessageParam] = [
     {"role": "user", "content": args.user_prompt},
 ]
 
-response = client.chat.completions.create(
-    model="openrouter/free",
-    messages=messages,
-    tools=available_functions,
-)
 
-if response.usage is None:
-    raise Exception("RuntimeError")
-if args.verbose:
-    print(f"User prompt: {args.user_prompt}")
-    print(f"Prompt tokens: {response.usage.prompt_tokens}")
-    print(f"Response tokens: {response.usage.completion_tokens}")
+for _ in range(20):
+    #Creates the responsde with a free model from OpenRouter
+    response = client.chat.completions.create(
+        model="openrouter/free",
+        messages=messages,
+        tools=available_functions,
+    )
 
-message = response.choices[0].message
-if message.tool_calls:
-    for tool_call in message.tool_calls:
-        if isinstance(tool_call, ChatCompletionMessageToolCall):
-            function_args = json.loads(tool_call.function.arguments or "{}")
-            result_message = call_function(tool_call, args.verbose)
-            if result_message["content"] == "":
-                raise Exception("Result must have a non_empty content")
-            if args.verbose:
-                print(f"-> {result_message['content']}")
+    if response.usage is None:
+        raise RuntimeError("API key not set")
+    if args.verbose:
+        print(f"User prompt: {args.user_prompt}")
+        print(f"Prompt tokens: {response.usage.prompt_tokens}")
+        print(f"Response tokens: {response.usage.completion_tokens}")
+
+    message = response.choices[0].message
+    messages.append(message) # type: ignore
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            if isinstance(tool_call, ChatCompletionMessageToolCall):
+                result_message = call_function(tool_call, args.verbose)
+                if result_message["content"] == "":
+                    raise Exception("Result must have non_empty content")
+                if args.verbose:
+                    print(f"-> {result_message['content']}")
+                messages.append(result_message) # type: ignore
+    else:
+        print(f"Final response:\n{message.content}")
+        break
+
 else:
-    print(message.content)
+    print("Used up all iterations, but gave no result")
+    sys.exit(1)
