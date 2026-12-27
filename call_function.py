@@ -28,7 +28,7 @@ def call_function(tool_call, verbose: bool = False) -> dict:
         "write_file": write_file
     }
 
-    if function_name not in function_name:
+    if function_name not in function_map:
         return {
             "role": "tool",
             "tool_call_id": tool_call.id,
